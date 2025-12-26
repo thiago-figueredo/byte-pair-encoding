@@ -51,13 +51,11 @@ func (b *BytePair) Encode(text string, config *BytePairEncodeConfig) ([]int, err
 	var wg sync.WaitGroup
 
 	for _, chunk := range chunks {
-		wg.Add(1)
-		go func(chunk []int) {
-			defer wg.Done()
+		wg.Go(func() {
 			worker := NewBytePairEncodingWorker()
 			encoded, err := worker.EncodeChunk(chunk, config)
 			resultChan <- BytePairWorkerEncodeResult{data: encoded, err: err}
-		}(chunk)
+		})
 	}
 
 	go func() {
